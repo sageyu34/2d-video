@@ -1,0 +1,23 @@
+name: Render video
+on:
+  workflow_dispatch:
+  push:
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: unzip -o project.zip
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: pip install numpy edge-tts --break-system-packages
+      - run: python3 make_audio.py
+      - run: npm install
+      - run: npx remotion browser ensure
+      - run: npx remotion render src/index.tsx Conference out/conference.mp4 --gl=swangle
+      - uses: actions/upload-artifact@v4
+        with:
+          name: conference-video
+          path: out/conference.mp4
